@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal do Professor</title>
+  <link rel="stylesheet" href="styles.css">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+
+<body class="login-body">
+
+  <div id="loginContainer" class="login-container">
+
+    <img src="Imagens/imagem3.png" class="logo" alt="Logo">
+    <h2>Portal do Professor</h2>
+
+    <div id="loginErrorMessage" class="error-message"></div>
+    <form id="formLogin">
+      <input type="text" id="usuario" placeholder="Usuário" required>
+      <input type="password" id="senha" placeholder="Senha" required>
+      <a href="#" onclick="esqueciSenha()" style="display: block; margin-top: 15px; color: #fff; text-decoration: none; font-size: 14px;">Esqueci minha senha</a>
+      <button type="submit">Entrar</button>
+    </form>
+
+  </div>
+
+  <div id="professorContainer" style="display:none;">
+
+    <header>
+      <div class="header-left">
+        <img src="Imagens/portalprofessor.png" class="logo">
+
+        <div class="titulo-escola">
+          Escola Estadual <br>
+          <strong>Professor Gonçalves Couto</strong>
+        </div>
+      </div>
+
+      <div class="search-container">
+        <input type="text" id="searchProf" placeholder="🔍 Buscar empréstimos...">
+      </div>
+
+      <button onclick="logout()" class="btn-logout">Sair</button>
+    </header>
+
+    <main>
+
+<aside class="sidebar-prof">
+  <div class="professor-info">
+    <img src="Imagens/avatar.png" alt="Foto do Professor" class="professor-avatar">
+    <div>
+      <div class="professor-name">Prof. Silva</div>
+      <div class="professor-role">Bibliotecário</div>
+    </div>
+  </div>
+  <div class="separator"></div>
+  <ul>
+    <li class="menu-item active" onclick="navegarProfessor('dashboard', this)">📊 Dashboard</li>
+    <li class="menu-item" onclick="navegarProfessor('alunos', this)">👥 Alunos</li>
+    <li class="menu-item" onclick="navegarProfessor('livros', this)">📚 Livros</li>
+    <li class="menu-item" onclick="navegarProfessor('devolucoes', this)">🔄 Devoluções</li>
+    <li class="menu-item" onclick="navegarProfessor('materiaisOutros', this)">📁 Outros Materiais</li>
+
+  </ul>
+</aside>
+
+<section class="dashboard-content">
+
+  <!-- DASHBOARD -->
+  <div id="dashboard" class="section">
+
+    <h2 style="color:#FFC20E;">📊 Dashboard</h2>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-number" id="totalEmprestimos">0</div>
+        <div class="stat-label">Total Empréstimos</div>
+        <div class="stat-change">+0%</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-number" id="emprestimosAtivos">0</div>
+        <div class="stat-label">Ativos</div>
+        <div class="stat-change">+0%</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-number" id="emprestimosAtrasados">0</div>
+        <div class="stat-label">Atrasados</div>
+        <div class="stat-change">+0%</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-number" id="devoluToday">0</div>
+        <div class="stat-label">Devoluções</div>
+        <div class="stat-change">+0%</div>
+      </div>
+    </div>
+
+
+
+    <!-- TABELA -->
+    <div class="data-section">
+      <div class="data-header">📋 Empréstimos Recentes</div>
+      <div style="float: right; display: flex; gap: 10px; align-items: center; margin-top: -35px; margin-right: 10px;">
+        <label for="filterLoanStatus" style="font-size: 14px; color: #cbd5e1;">Filtrar por Status:</label>
+        <select id="filterLoanStatus" onchange="carregarDashboard(this.value)" style="padding: 5px 10px; border-radius: 5px; background: #1f2937; color: white; border: 1px solid #334155;">
+          <option value="all">Todos</option>
+          <option value="active">Em Dia</option>
+          <option value="overdue">Atrasados</option>
+          <option value="returned">Devolvidos</option>
+        </select>
+      </div>
+
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Código</th>
+            <th>Aluno</th>
+            <th>Livro</th>
+            <th>Data Emp.</th>
+            <th>Data Dev.</th>
+            <th>Status</th>
+            <th>Ação</th>
+          </tr>
+        </thead>
+
+        <tbody id="dashboardLoansBody">
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+  <!-- ALUNOS -->
+  <div id="alunos" class="section" style="display:none;">
+
+    <div class="data-section">
+      <div class="data-header">
+        <span>👥 Alunos</span>
+      </div>
+
+      <div id="alunosGrid" class="grid" style="padding: 20px;">
+        <!-- Preenchido via JavaScript -->
+      </div>
+    </div>
+  </div>
+
+
+
+  <!-- LIVROS -->
+  <div id="livros" class="section" style="display:none;">
+    <div class="data-section">
+      <div class="data-header" style="border-radius: 12px 12px 0 0;">
+        <span>📚 Gestão do Acervo Bibliográfico</span>
+      </div>
+      <div class="px-4 py-4">
+        <input type="text" id="searchBooksProf" class="form-control bg-dark text-white border-secondary py-3 px-4 shadow-sm" style="border-radius: 12px; font-size: 16px;" placeholder="🔍 Pesquisar por título, autor ou código ISBN..." onkeyup="filterProfessorBooks()">
+      </div>
+
+      <!-- BARRA DE AÇÕES -->
+      <div class="books-toolbar">
+        <div class="prof-actions-group">
+          <button class="btn-secondary" onclick="resetBookFormAction(); showModal('modalAddBook');">
+            <i class="fas fa-plus"></i> Manual
+          </button>
+          <button class="btn-secondary" style="background: #ef4444; color: white;" onclick="showModal('modalUploadPdf')">
+            <i class="fas fa-file-pdf"></i> Enviar PDF
+          </button>
+        </div>
+        
+        <div class="d-flex gap-3 align-items-center">
+          <button class="btn btn-sm" style="background: #334155; color: #cbd5e1; border: 1px solid #475569;" onclick="showModal('modalLixeira'); renderLixeira();">
+            <i class="fas fa-trash-restore me-1"></i> Lixeira 
+            <span id="trashCounter" class="badge bg-danger ms-1" style="display: none; font-size: 10px;">0</span>
+          </button>
+          <select id="sortProfBooks" class="form-select bg-dark text-white border-secondary" style="width: 180px;" onchange="renderProfessorBooks()">
+            <option value="recent">Mais Recentes</option>
+            <option value="az">A - Z</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="profBooksGrid" class="grid-prof-container">
+         <!-- Skeleton Loading por padrão -->
+         <div class="skeleton-prof"></div>
+         <div class="skeleton-prof"></div>
+         <div class="skeleton-prof"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalAddBook" class="modal">
+
+    <div class="modal-content" style="max-width: 500px;">
+      <button class="close" onclick="hideModal('modalAddBook')">&times;</button>
+      <h3>Cadastrar Novo Livro</h3>
+      <form id="addBookForm" onsubmit="salvarLivro(event)" method="POST" action="../Back-End 30_5/Professor.php">
+        <!-- Campos de controle para o PHP -->
+        <input type="hidden" id="editBookId" name="IDlivro">
+        <input type="hidden" id="formAction" name="uploadLivro" value="1">
+
+        <div class="form-group mb-3">
+          <label class="fw-bold mb-1">ISBN (Busca Automática)</label>
+          <div class="input-group">
+            <input type="text" id="newIsbn" name="ISBN" class="form-control bg-white text-dark border-secondary" placeholder="Ex: Harry Potter ou ISBN">
+            <button type="button" class="btn btn-primary btn-search-isbn" onclick="buscarDadosGoogleBooks(event)">🔍 Buscar</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Título</label>
+          <input type="text" id="newTitle" name="Titulo" required>
+        </div>
+        <div class="form-group">
+          <label>Autor</label>
+          <input type="text" id="newAuthor" name="Autor" required>
+        </div>
+        <div class="form-group">
+          <label>Descrição</label>
+          <textarea id="newDesc" name="Descricao" rows="2" style="width: 100%; border-radius: 8px; border: 1px solid #ccc; padding: 10px;"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Categoria</label>
+          <input type="text" id="newCategory" name="Categoria" placeholder="Ex: Romance, Aventura, Didático">
+        </div>
+        <div class="form-group">
+          <label>Número de Páginas</label>
+          <input type="number" id="newPages" name="Paginas" placeholder="Ex: 350">
+        </div>
+        <div class="form-group">
+          <label>URL da Capa (Imagem)</label>
+          <input type="text" id="newCoverUrl" name="CapaURL" placeholder="Link da imagem..." oninput="atualizarPreview()">
+          <img id="coverPreview" class="image-preview" src="" alt="Preview">
+        </div>
+        <div class="form-group">
+          <label>Link do Livro (URL ou PDF)</label>
+          <input type="text" id="newBookUrl" name="PdfURL" placeholder="https://link-do-livro.com">
+        </div>
+        <div class="form-group">
+          <label>Quantidade em Estoque</label>
+          <input type="number" name="Quantidade" value="1" min="1">
+        </div>
+        <button type="submit" name="uploadLivro" class="btn-primary w-100">Salvar Livro no Acervo</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL ENVIAR PDF -->
+  <div id="modalUploadPdf" class="modal">
+    <div class="modal-content" style="max-width: 500px;">
+      <button class="close" onclick="hideModal('modalUploadPdf')">&times;</button>
+      <div class="text-center mb-4">
+        <i class="fas fa-file-pdf fa-3x mb-3" style="color: #ef4444;"></i>
+        <h3>Upload de Livro Digital</h3>
+        <p class="text-muted small">Adicione arquivos PDF ao acervo digital da biblioteca</p>
+      </div>
+      <form id="uploadPdfForm" onsubmit="salvarPdfManual(event)" class="mt-2">
+        <div class="form-group mb-3">
+          <label class="form-label small fw-bold text-dark">Título do Livro</label>
+          <input type="text" name="Titulo" class="form-control bg-white text-dark border-secondary" placeholder="Ex: Harry Potter e a Pedra Filosofal" required style="border: 2px solid #dee2e6;">
+        </div>
+        <div class="form-group mb-3">
+          <label class="form-label small fw-bold text-dark">Arquivo do Livro (PDF)</label>
+          <div class="upload-area border-dashed p-3 text-center rounded bg-light border-secondary">
+            <input type="file" name="pdfFile" accept=".pdf" required class="form-control bg-white text-dark border-secondary mb-2">
+            <span class="text-dark tiny">Selecione o arquivo .pdf original do livro</span>
+          </div>
+        </div>
+        <div class="form-group mb-4">
+          <label class="form-label small fw-bold text-dark">URL da Imagem da Capa (Opcional)</label>
+          <input type="text" name="CapaURL" class="form-control bg-white text-dark border-secondary" placeholder="https://link-da-imagem.com/foto.jpg" style="border: 2px solid #dee2e6;">
+        </div>
+        <button type="submit" name="uploadPdf" class="btn-primary w-100 mt-3">Enviar PDF ao Acervo</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL LIXEIRA -->
+  <div id="modalLixeira" class="modal">
+    <div class="modal-content" style="max-width: 600px;">
+      <button class="close" onclick="hideModal('modalLixeira')">&times;</button>
+      <h3>♻️ Itens Excluídos</h3>
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <p class="text-muted small mb-0">Aqui estão os livros que você removeu recentemente.</p>
+        <button class="btn btn-sm btn-outline-danger" onclick="esvaziarLixeira()"><i class="fas fa-trash-alt"></i> Esvaziar Lixeira</button>
+      </div>
+      <div class="table-responsive mt-3">
+        <table class="table table-dark table-hover">
+          <thead>
+            <tr>
+              <th>Título</th>
+              <th>Autor</th>
+              <th>Expira em</th>
+              <th class="text-end">Ação</th>
+            </tr>
+          </thead>
+          <tbody id="lixeiraBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- OUTROS MATERIAIS -->
+  <div id="materiaisOutros" class="section" style="display:none;">
+    <div class="data-section">
+      <div class="data-header">📁 Gestão de Outros Materiais</div>
+      <div style="padding: 25px;">
+        <form id="addMaterialForm" class="row g-3 mb-4 p-4 rounded bg-dark border border-secondary shadow-sm" method="POST" action="Professor.php" enctype="multipart/form-data">
+          <div class="col-md-5">
+            <label class="form-label text-light small fw-bold">Nome do Recurso</label>
+            <input type="text" name="nome" class="form-control bg-dark text-white border-secondary" placeholder="Ex: Projetor, Apostila..." required>
+          </div>
+          <div class="col-md-2">
+            <label class="form-label text-light small fw-bold">Qtd.</label>
+            <input type="number" name="quantidade" class="form-control bg-dark text-white border-secondary" value="1" min="1" required>
+          </div>
+          <div class="col-md-5">
+            <label class="form-label text-light small fw-bold">Anexo (PDF, Word, PPT...)</label>
+            <input type="file" name="materialFile" class="form-control bg-dark text-white border-secondary" accept=".pdf,.doc,.docx,.ppt,.pptx">
+          </div>
+          <div class="col-12 mt-3 text-end">
+            <button type="submit" name="addMaterial" class="btn btn-warning px-4 fw-bold">Adicionar Material</button>
+          </div>
+        </form>
+
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Nome</th>
+              <th>Qtd</th>
+              <th>Ação / Arquivo</th>
+            </tr>
+          </thead>
+          <tbody id="materiaisOutrosBody">
+            <!-- Preenchido via Script.js -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- DEVOLUÇÕES -->
+  <div id="devolucoes" class="section" style="display:none;">
+    <div class="data-section">
+      <div class="data-header">🔄 Devoluções</div>
+      <button class="btn-primary">Registrar Devolução</button>
+    </div>
+  </div>
+
+
+  <!-- CHAT ALUNOS REMOVIDO (fora do escopo) -->
+
+
+  <!-- FIM SEÇÕES -->
+   
+</section>
+
+  </main>
+  </div>
+
+  <script src="Script.js"></script>
+</body>
+</html>
